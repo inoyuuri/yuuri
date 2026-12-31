@@ -54,7 +54,7 @@ footer{color:var(--sub);text-align:center;padding:30px 14px}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js" integrity="sha384-0w2KAL2YHP6wKOkUDzkCDGgVvfmHnj02DHeQ6XcHOgTfFsGyonKOpShMH1x6nk9o" crossorigin="anonymous"></script>
 <script>
 // anon(public) 키만 넣으세요. service_role 키는 절대 넣지 마세요.
-const URL_='', KEY='';
+const URL_='https://mxoxqklvzjkidjcqkjsc.supabase.co', KEY='sb_publishable_-efyhtMK_XVZ92n5uv6m2Q_A_AlUGBk';
 const db=URL_&&window.supabase?supabase.createClient(URL_,KEY,{auth:{flowType:'pkce'}}):null;
 const app=document.getElementById('app'), CATS=['일반','노래','공연후기','정보'], SIZE=20;
 const COLS='id,cat,title,nick,created_at,views,up,down,comments,user_id';
