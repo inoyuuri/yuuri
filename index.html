@@ -356,7 +356,53 @@ async function route(){
   }catch(e){app.replaceChildren(el('p',{},'불러오지 못했어요: '+e.message))}
 }
 addEventListener('hashchange',route);route();
-db?.auth.onAuthStateChange((_,se)=>setTimeout(()=>{const u=se?.user||null;if(u?.id!==me?.id){me=u;route();if(u)db.rpc('g_role').then(r=>{u.role=r.data||null;if(u.role)route()})}}));
+//db?.auth.onAuthStateChange((_,se)=>setTimeout(()=>{const u=se?.user||null;if(u?.id!==me?.id){me=u;route();if(u)db.rpc('g_role').then(r=>{u.role=r.data||null;if(u.role)route()})}}));
+// 로그인 상태 및 관리자 권한 동기화
+let authCheckSeq = 0;
+
+async function syncAuth(session) {
+  const ticket = ++authCheckSeq;
+  const user = session?.user || null;
+
+  if (!user) {
+    me = null;
+    route();
+    return;
+  }
+
+  // 로그인 사용자 정보 저장
+  me = { ...user, role: null };
+  route();
+
+  // DB에서 실제 관리자 권한 조회
+  const { data, error } = await db.rpc('g_role');
+
+  if (ticket !== authCheckSeq) return;
+
+  if (error) {
+    console.error('관리자 권한 조회 실패:', error);
+    me = { ...user, role: null };
+    route();
+    return;
+  }
+
+  me = {
+    ...user,
+    role: data || null
+  };
+
+  console.log('로그인 계정:', me.email);
+  console.log('관리자 권한:', me.role);
+
+  route();
+}
+
+// Supabase 인증 상태 변경 감지
+db?.auth.onAuthStateChange((event, session) => {
+  setTimeout(() => {
+    syncAuth(session).catch(console.error);
+  }, 0);
+});
 </script>
 </body>
 </html>
